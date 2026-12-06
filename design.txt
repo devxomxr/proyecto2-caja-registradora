@@ -6,3 +6,32 @@
                    PROMOCIONES
        LUNES a MIERCOLES -15% en alimentos.
         JUEVES y VIERNES -10% en bebidas.
+
+                1. Nueva compra
+                2. Ver stock
+                3. Hacer corte
+                4. Cerrar sesion
+================================================================
+  ___ __  ___ ___ _____ ___ ___ _  __    ___   __
+ / _//  \| __| __|_   _| __| _ \ |/  \  (_  | /  \
+| \_| /\ | _|| _|  | | | _|| v / | /\ |  / /_| // |
+ \__/_||_|_| |___| |_| |___|_|_\_|_||_| |___\/\__/
+
+  TICKET                                 UNIDAD   TOTAL
+|  x1 Cafe americano                   |  $35.0  |  $35.0              |
+|  x2 Frappe                           |  $65.0  |  $130.0             |
+|  x5 Sandwich                         |  $70.0  |  $350.0             |
+|  x5 Sandwich -15% OFF                | -$10.5  | -$52.5              |
+|  x1 Pan dulce                        |  $22.0  |  $22.0              |
+|  x1 Pan dulce -15% OFF               | -$3.3   | -$3.3               |
+|                                      | ======  | =================== |
+|                                                | SUBTOTAL            |
+|                                                | $481.2              |
+|                                                |                     |
+|                                                | TOTAL +IVA          |
+|                                                | $558                |
+  1. Capturar producto
+  2. Añadir propina
+  3. Añadir método de pago
+  4. Finalizar compra
+  > 

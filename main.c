@@ -1,21 +1,37 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdbool.h>
 
-// ENTRADAS
-// Dia de la semana
-// Escoger cantidad de productos
-// Tamaño de cafe
-// Opciones opcionales
-// Propina
-// Medio de pago
-//   Efectivo
-//   Tarjeta >= 50
+/* - ANALISIS -
+ * ENTRADAS:
+ * Dia de la semana
+ * Escoger cantidad de productos
+ * Tamaño de café
+ * Opciones opcionales
+ * Propina
+ * Medio de pago
+ *   Efectivo
+ *   Tarjeta >= 50
+ * 
+ * SALIDAS:
+ * Compra
+ * Subtotal
+ * Total
+ * Cambio
+ */
 
-// SALIDAS
-// Compra
-// Subtotal
-// Total
-// Cambio
+typedef struct Ticket {
+    int cafe_americano;
+    int capuchino;
+    int te_chai;
+    int frappe;
+    int sandwhich;
+    int pan_dulce;
+    int ensalada;
+
+    float propina;
+    int metodo_pago;
+} Ticket;
 
 char* input() {
     char *string;
@@ -63,6 +79,7 @@ char* input() {
     return string;
 }
 
+// Titulo, siempre se muestra
 void imprimirTitulo() {
     puts("  ___ __  ___ ___ _____ ___ ___ _  __    ___   __  ");
     puts(" / _//  \\| __| __|_   _| __| _ \\ |/  \\  (_  | /  \\ ");
@@ -70,39 +87,249 @@ void imprimirTitulo() {
     puts(" \\__/_||_|_| |___| |_| |___|_|_\\_|_||_| |___\\/\\__/ \n");
 }
 
+// Imprime las promociones segun el dia
 void imprimirPromociones(int dia) {
     puts("                   PROMOCIONES");
 
     printf("       ");
-    if (dia >= 1 && dia <= 3) { printf("\e[4m"); }
-    puts("LUNES a MIERCOLES -15% en alimentos.\e[0m");
+    if (dia >= 1 && dia <= 3) {
+        printf("\e[4m");
+    }
+    printf("%s", "LUNES a MIERCOLES -15% en alimentos.\e[0m\n");
 
 
     printf("        ");
-    if (dia == 6 || dia == 7) { printf("\e[4m"); }
-    puts("JUEVES y VIERNES -10% en bebidas.\n\e[0m");
+    if (dia == 4 || dia == 5) {
+        printf("\e[4m");
+    }
+    printf("%s", "JUEVES y VIERNES -10% en bebidas.\n\e[0m\n");
+}
+
+void imprimirMenu() {
+    printf("%s\n", "                1. Crear ticket");
+    printf("%s\n", "                2. Hacer corte");
+    printf("%s\n", "                3. Cerrar sesion");
+}
+
+void imprimirMenuTicket() {
+    printf("%s\n", "  1. Capturar producto");
+    printf("%s\n", "  2. Añadir propina");
+    printf("%s\n", "  3. Añadir método de pago");
+    printf("%s\n", "  4. Cancelar compra");
+    printf("%s\n", "  5. Finalizar compra");
+}
+
+void limpiarPantalla() {
+    printf("\e[2J\e[H");
+}
+
+bool productoTieneDescuento(int clave, int dia) {
+    return (dia >= 1 && dia <= 3 && clave >= 5 && clave <= 7) || (dia >= 4 && dia <= 5 && clave >= 1 && clave <= 4);
+}
+
+float obtenerPrecioProducto(int clave) {
+    switch (clave) {
+        case 1: return 35.0f;
+        case 2: return 48.0f;
+        case 3: return 42.0f;
+        case 4: return 65.0f;
+        case 5: return 70.0f;
+        case 6: return 22.0f;
+        case 7: return 85.0f;
+        default: return 0;
+    }
+}
+
+float calcularDescuentoProducto(int clave, int cantidad, int dia) {
+    if (dia >= 1 && dia <= 3) {
+        // Alimentos
+        if (clave >= 5 && clave <= 7) {
+            return obtenerPrecioProducto(clave) * 0.15f;
+        }
+    }
+    else if (dia == 4 || dia == 5) {
+        // Bebidas
+        if (clave >= 1 && clave <= 4) {
+            return obtenerPrecioProducto(clave) * 0.10f;
+        }
+    }
+
+    // No tiene descuento
+    return 0.0f;
+}
+
+float calcularPrecioProductos(int clave, int cantidad, int dia) {
+    return obtenerPrecioProducto(clave) * cantidad;
+}
+
+float calcularSubtotalTicket(Ticket ticket) {
+    return 0.0f;
+}
+
+void establecerTotalTicket(Ticket *ticket) {
+}
+
+void imprimirNombreArticuloTicket(int clave) {
+    switch (clave) {
+        case 1: printf("Café americano"); break;
+        case 2: printf("Capuchino"); break;
+        case 3: printf("Té chai"); break;
+        case 4: printf("Frappé"); break;
+        case 5: printf("Sándwhich"); break;
+        case 6: printf("Pan dulce"); break;
+        case 7: printf("Ensalada"); break;
+    }
+}
+
+void imprimirArticuloTicket(int clave, int cantidad, int dia) {
+    if (cantidad) {
+        printf("| x%d ", cantidad);
+        imprimirNombreArticuloTicket(clave);
+        printf("\r\033[39C|  $%g  ", obtenerPrecioProducto(clave));
+        printf("\r\033[48C|  $%g", calcularPrecioProductos(clave, cantidad, dia));
+        printf("\r\033[72C|\n");
+        if (productoTieneDescuento(clave, dia)) {
+            printf("| Descuento");
+            printf("\r\033[39C| -$%g  ", calcularDescuentoProducto(clave, cantidad, dia));
+            printf("\r\033[48C| -$%g", calcularDescuentoProducto(clave, cantidad, dia) * cantidad);
+            printf("\r\033[72C|\n");
+        }
+    }
+}
+
+void imprimirTicket(Ticket ticket, int dia) {
+    puts("  TICKET                                 UNIDAD   TOTAL");
+    int productos[7] = {
+        ticket.cafe_americano,
+        ticket.capuchino,
+        ticket.te_chai,
+        ticket.frappe,
+        ticket.sandwhich,
+        ticket.pan_dulce,
+        ticket.ensalada
+    };
+
+    for (int i = 1; i <= 7; i++) {
+        imprimirArticuloTicket(i, productos[i - 1], dia);
+    }
+
+    puts("\n");
+}
+
+bool validarClave(int clave) {
+    return clave >= 1 && clave <= 7;
 }
 
 int main(int argc, char* argv[]) {
-    puts("Introduce el dia del turno:");
-    puts("1. Lunes    2. Martes  3. Miercoles  4. Jueves");
-    puts("5. Viernes  6. Sabado  7. Domingo");
+    bool running = true;
 
-    // Se pide el dia del turno
-    int dia = 0;
-    do {
-        printf("> ");
-        char *_dia = input();
-        dia = atoi(_dia);
-        if (!(dia >= 1 && dia <= 7)) {
-            puts("\e[0;31mOpcion invalida.\x1b[A\33[2K\x1b[A\e[0m");
+    while (running) {
+        limpiarPantalla();
+        printf("%s\n"," _____ _____ _____ _____    ____  _____ _____ ");
+        printf("%s\n","| __  |  |  |   __|   | |  |    \\|     |  _  |");
+        printf("%s\n","| __ -|  |  |   __| | | |  |  |  |-   -|     |");
+        printf("%s\n","|_____|_____|_____|_|___|  |____/|_____|__|__|\n");
+
+        puts("Introduce el dia del turno:");
+        puts("1. Lunes    2. Martes  3. Miercoles  4. Jueves");
+        puts("5. Viernes  6. Sabado  7. Domingo");
+
+        // Se pide el dia del turno
+        int dia = 0;
+        do {
+            printf("> ");
+            char *_dia = input();
+            dia = atoi(_dia);
+
+            if (!(dia >= 1 && dia <= 7)) {
+                puts("\e[0;31mOpcion invalida.\x1b[A\33[2K\x1b[A\e[0m");
+            }
+        } while (!(dia >= 1 && dia <= 7));
+
+        int opcionMenu = 0;
+        while (opcionMenu != 4) {
+            limpiarPantalla();
+            imprimirTitulo();
+            imprimirPromociones(dia);
+
+            imprimirMenu();
+            do {
+                printf("                > ");
+                char *_opcion = input();
+                opcionMenu = atoi(_opcion);
+
+                if (!(opcionMenu >= 1 && opcionMenu <= 3)) {
+                    puts("\e[0;31m                Opcion invalida.\x1b[A\33[2K\x1b[A\e[0m");
+                }
+            } while (!(opcionMenu >= 1 && opcionMenu <= 3));
+
+            switch (opcionMenu) {
+                case 1:
+                    {
+                        // Inicializar un ticket
+                        Ticket ticket = {};
+
+                        int opcionTicket = 0;
+                        while (opcionTicket != 5) {
+                            limpiarPantalla();
+                            imprimirTitulo();
+                            imprimirTicket(ticket, dia);
+                            imprimirMenuTicket();
+                            do {
+                                printf("  > ");
+                                char *_opcionTicket = input();
+                                opcionTicket = atoi(_opcionTicket);
+
+                                if (!(opcionTicket >= 1 && opcionTicket <= 5)) {
+                                    puts("\e[0;31m  Opcion invalida.\x1b[A\33[2K\x1b[A\e[0m");
+                                }
+                            } while (!(opcionTicket >= 1 && opcionTicket <= 5));
+
+                            switch (opcionTicket) {
+                                case 1:
+                                    {
+                                        puts("\e[0;33m  Introduce la clave del producto:\e[0m");
+                                        int clave;
+                                        do {
+                                            printf("  > ");
+                                            char *_clave = input();
+                                            clave = atoi(_clave);
+                                            
+                                            if (!validarClave(clave)) {
+                                                puts("\e[0;31m  Clave desconocida.\x1b[A\33[2K\x1b[A\e[0m");
+                                            }
+                                        } while (!validarClave(clave));
+
+                                        puts("\e[0;33m  Introduce la cantidad de piezas:\e[0m");
+                                        int cantidad;
+                                        do {
+                                            printf("  > ");
+                                            char *_cantidad = input();
+                                            cantidad = atoi(_cantidad);
+                                            
+                                            if (!(cantidad >= 0 && cantidad <= 20)) {
+                                                puts("\e[0;31m  Cantidad inválida.\x1b[A\33[2K\x1b[A\e[0m");
+                                            }
+                                        } while (!(cantidad >= 0 && cantidad <= 20));
+
+                                        switch (clave) {
+                                            case 1: ticket.cafe_americano += cantidad; break;
+                                            case 2: ticket.capuchino += cantidad; break;
+                                            case 3: ticket.te_chai += cantidad; break;
+                                            case 4: ticket.frappe += cantidad; break;
+                                            case 5: ticket.sandwhich += cantidad; break;
+                                            case 6: ticket.pan_dulce += cantidad; break;
+                                            case 7: ticket.ensalada += cantidad; break;
+                                        }
+                                    }
+                            }
+                        }
+                        break;
+                    }
+            }
         }
-    } while (!(dia >= 1 && dia <= 7));
-    
-    imprimirTitulo();
-    imprimirPromociones(dia);
-    printf("> ");
 
-    char *opcion = input();
-    printf("%s", opcion);
+        printf("\e[0;32m                Presiona cualquier tecla...\e[0m");
+        getchar();
+    }
 }
