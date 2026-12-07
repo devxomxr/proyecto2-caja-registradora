@@ -30,7 +30,9 @@ typedef struct Ticket {
     int ensalada;
 
     float propina;
-    int metodo_pago;
+    float metodo_pago;
+    float subtotal;
+    float total;
 } Ticket;
 
 char* input() {
@@ -166,7 +168,25 @@ float calcularSubtotalTicket(Ticket ticket) {
     return 0.0f;
 }
 
-void establecerTotalTicket(Ticket *ticket) {
+void establecerTotalTicket(Ticket *ticket, int dia) {
+    float IVA = 0.16;
+
+    int productos[7] = {
+        ticket->cafe_americano,
+        ticket->capuchino,
+        ticket->te_chai,
+        ticket->frappe,
+        ticket->sandwhich,
+        ticket->pan_dulce,
+        ticket->ensalada
+    };
+    
+    for (int i = 0; i < 7; i++) {
+        ticket->subtotal += calcularPrecioProductos(i + 1, productos[i], dia) * calcularDescuentoProducto(i + 1, productos[i], dia);
+    }
+
+    ticket->subtotal += ticket->propina;
+    ticket->total = ticket->subtotal + ticket->subtotal * IVA;
 }
 
 void imprimirNombreArticuloTicket(int clave) {
@@ -269,8 +289,10 @@ int main(int argc, char* argv[]) {
                         // Inicializar un ticket
                         Ticket ticket = {};
 
+                        bool creandoTicket = true;
+
                         int opcionTicket = 0;
-                        while (opcionTicket != 5) {
+                        while (creandoTicket) {
                             limpiarPantalla();
                             imprimirTitulo();
                             imprimirTicket(ticket, dia);
@@ -321,6 +343,66 @@ int main(int argc, char* argv[]) {
                                             case 6: ticket.pan_dulce += cantidad; break;
                                             case 7: ticket.ensalada += cantidad; break;
                                         }
+                                        break;
+                                    }
+                                case 2:
+                                    {
+                                        int propinaOpcion = 0;
+
+                                        puts("\e[0;32m  Indica el porcentaje de propina:\n  \e[0;34m1. 0%  2. 10%  3. 15%  4. 20%");
+                                        do {
+                                            printf("\e[0m  > ");
+                                            char *_propinaOpcion = input();
+                                            propinaOpcion = atoi(_propinaOpcion);
+
+                                            if (!(propinaOpcion >= 1 && propinaOpcion <= 4)) {
+                                                puts("\e[0;31m  Opcion invalida.\x1b[A\33[2K\x1b[A\e[0m");
+                                            }
+                                        } while (!(propinaOpcion >= 1 && propinaOpcion <= 4));
+                                        break;
+                                    }
+                                case 3:
+                                    {
+                                        int metodoOpcion = 0;
+
+                                        puts("\e[0;33m  Indica el método de pago:\n  \e[0;34m1. Efectivo  2. Tarjeta");
+                                        do {
+                                            printf("\e[0m  > ");
+                                            char *_metodoOpcion = input();
+                                            metodoOpcion = atoi(_metodoOpcion);
+
+                                            if (!(metodoOpcion == 1 || metodoOpcion == 2)) {
+                                                puts("\e[0;31m  Opcion invalida.\x1b[A\33[2K\x1b[A\e[0m");
+                                            }
+                                        } while (!(metodoOpcion == 1 || metodoOpcion == 2));
+
+                                        if (metodoOpcion == 1) {
+                                            float efectivo = 0;
+                                            
+                                            puts("\e[0;33m  Ingresa el efectivo:");
+                                            do {
+                                                printf("\e[0m  > ");
+                                                char *_efectivo = input();
+                                                efectivo = atoi(_efectivo);
+
+                                                if (!(efectivo > 0)) {
+                                                    puts("\e[0;31m  Cantidad inválida.\x1b[A\33[2K\x1b[A\e[0m");
+                                                }
+                                            } while (!(efectivo > 0));
+                                        }
+
+                                        break;
+                                    }
+                                case 4:
+                                    {
+
+                                        printf("\e[0;31m  ¿ CANCELAR COMPRA ? \e[0;33mY / N\e[0m\n  \e[0m> ");
+                                        char *yn = input();
+                                        if (yn[0] == 'y' || yn[0] == 'Y') {
+                                            creandoTicket = false;
+                                        }
+
+                                        break;
                                     }
                             }
                         }
